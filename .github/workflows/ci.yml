@@ -1,0 +1,29 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  parse:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse-check embedded PowerShell (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          $t = [IO.File]::ReadAllText("$PWD\Windows_Repair.cmd")
+          $e = $null; $k = $null
+          [void][System.Management.Automation.Language.Parser]::ParseInput($t, [ref]$k, [ref]$e)
+          if ($e.Count) { $e | ForEach-Object { Write-Host $_.Message }; exit 1 }
+          Write-Host "PS 5.1 parse OK"
+      - name: Parse-check embedded PowerShell (PowerShell 7)
+        shell: pwsh
+        run: |
+          $t = [IO.File]::ReadAllText("$PWD/Windows_Repair.cmd")
+          $e = $null; $k = $null
+          [void][System.Management.Automation.Language.Parser]::ParseInput($t, [ref]$k, [ref]$e)
+          if ($e.Count) { $e | ForEach-Object { Write-Host $_.Message }; exit 1 }
+          Write-Host "PS 7 parse OK"
+      - name: ASCII-only check (cmd.exe reads the file in the OEM code page)
+        shell: pwsh
+        run: |
+          $n = ([regex]::Matches([IO.File]::ReadAllText("$PWD/Windows_Repair.cmd"), '[^\x00-\x7F]')).Count
+          if ($n) { Write-Host "Non-ASCII characters: $n"; exit 1 }
+          Write-Host "ASCII OK"
