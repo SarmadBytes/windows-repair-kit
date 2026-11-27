@@ -115,10 +115,12 @@ function Invoke-Step {
 
 # ----------------------------- start -----------------------------
 $os = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+$osName = $os.ProductName
+if ([int]$os.CurrentBuild -ge 22000) { $osName = $osName -replace 'Windows 10', 'Windows 11' }  # registry still says Windows 10 on Win11
 Clear-Host
 Write-Host ''
 Write-Host '  WINDOWS REPAIR  -  DISM -> SFC -> CHKDSK' -ForegroundColor Cyan
-Write-Host "  $($os.ProductName)  build $($os.CurrentBuild).$($os.UBR)  ($($os.DisplayVersion))" -ForegroundColor Gray
+Write-Host "  $osName  build $($os.CurrentBuild).$($os.UBR)  ($($os.DisplayVersion))" -ForegroundColor Gray
 Write-Host "  Logs go to: $LogRoot\$($Stamp)_<mode>\" -ForegroundColor Gray
 Write-Host ''
 Write-Host '  1 = Full repair      : CheckHealth, ScanHealth, RestoreHealth, sfc /scannow, chkdsk /scan'
@@ -136,7 +138,7 @@ New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 $script:Log = Join-Path $LogDir 'repair_output.log'
 
 Write-Log "Windows Repair - mode: $mode - $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
-Write-Log "OS: $($os.ProductName) build $($os.CurrentBuild).$($os.UBR) ($($os.DisplayVersion))"
+Write-Log "OS: $osName build $($os.CurrentBuild).$($os.UBR) ($($os.DisplayVersion))"
 Write-Log "Computer: $env:COMPUTERNAME"
 
 # Pending restart check (results are not reliable while a servicing change waits)
